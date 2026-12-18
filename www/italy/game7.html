@@ -183,7 +183,7 @@ function startGame() {
 function restartGame() { startGame(); }
 
 function skipGame() {
-  if (state === 'playing' || state === 'idle') {
+  if (!state || state === 'playing' || state === 'idle') { // state is still unset on the start screen (GC-50 item 5)
     saveScore(1);
     window.location.href = 'game8.html';
   }
