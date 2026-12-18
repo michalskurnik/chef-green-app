@@ -47,6 +47,27 @@ needCover.forEach(function (rel) {
   }
 });
 
+// GC-48: every game page with the small title badge keeps its header (#hdr)
+// below the status bar, and declares viewport-fit=cover so the inset is real.
+const gameRoot = ROOT;
+['italy', 'protein', 'stem', 'dinner'].forEach(function (p) {
+  fs.readdirSync(path.join(gameRoot, p)).filter(function (n) { return /^game\d+\.html$/.test(n); }).forEach(function (n) {
+    const rel = p + '/' + n;
+    const text = fs.readFileSync(path.join(gameRoot, rel), 'utf8');
+    if (text.indexOf('id="badge"') === -1) return;
+    if (!/#hdr\{[^}]*padding-top:max\(12px,calc\(env\(safe-area-inset-top/.test(text)) violations.push(rel + ' #hdr lacks padding-top with safe-area-inset-top (GC-48)');
+    if (!/<meta[^>]*name=["']viewport["'][^>]*viewport-fit=cover/i.test(text)) violations.push(rel + ' viewport meta lacks viewport-fit=cover (GC-48)');
+  });
+});
+
+// GC-49: the certificate section keeps the title below the status bar.
+['italy', 'protein', 'stem', 'dinner'].forEach(function (p) {
+  const rel = p + '/completion.html';
+  const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  if (!/\.cert-section\{[^}]*padding-top:env\(safe-area-inset-top/.test(text)) violations.push(rel + ' .cert-section lacks padding-top with safe-area-inset-top (GC-49)');
+  if (!/<meta[^>]*name=["']viewport["'][^>]*viewport-fit=cover/i.test(text)) violations.push(rel + ' viewport meta lacks viewport-fit=cover (GC-49)');
+});
+
 if (violations.length) {
   console.error('safe-area: ' + violations.length + ' violation(s)');
   violations.forEach(function (v) { console.error('  ' + v); });

@@ -126,6 +126,9 @@ button{touch-action:manipulation;-webkit-appearance:none;font-family:inherit}
 
 @media(min-width:420px){ #app{max-width:440px} }
 </style>
+<style>/* GC-48: keep the game header (title badge) below the status bar / Dynamic Island */
+#hdr{padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 6px)) !important}
+</style>
 </head>
 <body>
 <div id="app">
