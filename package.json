@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "capacitor:sync:after": "node scripts/fix-spm-paths.js"
+    "capacitor:sync:after": "node scripts/fix-spm-paths.js && node scripts/prune-native-assets.js",
+    "capacitor:copy:after": "node scripts/prune-native-assets.js"
   },
   "repository": {
     "type": "git",
