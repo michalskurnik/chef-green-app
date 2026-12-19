@@ -199,7 +199,36 @@ window.renderCertificateCanvas = async function () {
 
     drawText('.cert-name');
     drawText('.cert-achievement');
+
+    // GC-73: the shared picture carries the app's name, so a parent who only
+    // sees the image knows where it is from. Small, bottom centre, with a
+    // paper-coloured halo so it stays readable on every background.
+    var nameEl = document.querySelector('.cert-name');
+    var brandFont = (nameEl ? getComputedStyle(nameEl).fontFamily : '') || 'sans-serif';
+    var brandPx = Math.round(W * 0.03);
+    ctx.save();
+    ctx.font = '700 ' + brandPx + 'px ' + brandFont;
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.round(brandPx * 0.3);
+    ctx.strokeStyle = 'rgba(255, 249, 232, 0.92)';
+    ctx.fillStyle = '#2E6B34';
+    ctx.strokeText(window.CERT_SHARE_BRAND, W / 2, H - Math.round(W * 0.025));
+    ctx.fillText(window.CERT_SHARE_BRAND, W / 2, H - Math.round(W * 0.025));
+    ctx.restore();
     return canvas;
+};
+
+// GC-73: name and link of the app in every shared certificate. The link is the
+// smart short link of the site (/g/cert), which tracks the channel and sends
+// the parent to the right store. Wording is gender-neutral.
+window.CERT_SHARE_BRAND = 'השף הירוק';
+window.CERT_SHARE_URL = 'https://greenchef.foodgames.co.il/g/cert';
+window.certShareText = function (name) {
+  var line = name ? 'תעודת שף מוסמך ל' + name + '! 👨‍🍳🎉' : 'תעודת שף מוסמך! 👨‍🍳🎉';
+  return line + '\nבאפליקציית ' + window.CERT_SHARE_BRAND + ' 🌿\n' + window.CERT_SHARE_URL;
 };
 
 window.shareCertificate = async function (triggerBtn) {
@@ -224,7 +253,7 @@ window.shareCertificate = async function (triggerBtn) {
       await navigator.share({
         files: [imageFile],
         title: 'תעודת שף מוסמך! 🎓',
-        text: name ? name + ' קיבל תעודת שף מוסמך! 👨‍🍳🎉' : 'הילד שלי קיבל תעודת שף מוסמך! 👨‍🍳🎉'
+        text: window.certShareText(name)
       });
     } else {
       // Fallback: download the image

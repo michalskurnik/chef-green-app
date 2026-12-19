@@ -111,6 +111,9 @@ button,.btn,[role=button]{touch-action:manipulation}
 }
 #home-mini-btn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;z-index:99999;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;border:none;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 </style>
+<style>/* GC-48: keep the game header (title badge) below the status bar / Dynamic Island */
+#hdr{padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 6px)) !important}
+</style>
 </head>
 <body>
 <button id="home-mini-btn" onclick="window.location.href='index.html'" aria-label="חזרה לתפריט">🏠</button>
@@ -170,7 +173,7 @@ button,.btn,[role=button]{touch-action:manipulation}
     <span style="font-size:20px">⚠️ <strong style="color:#FF8A65">לא הכל שייך לקאסדייה!</strong></span>
   </div>
   <button class="ov-btn" onclick="startGame()">🚀 בואו נתחיל!</button>
-  <button style="background:none;border:none;color:#888;font-size:18px;font-weight:700;cursor:pointer;margin-top:-4px" onclick="window.location.href='game7.html'">דלג ←</button>
+  <button style="background:none;border:none;color:#888;font-size:18px;font-weight:700;cursor:pointer;margin-top:-4px;min-width:64px;min-height:44px;padding:10px 16px" onclick="window.location.href='game7.html'">דלג ←</button>
 </div>
 
 <div id="done-panel">

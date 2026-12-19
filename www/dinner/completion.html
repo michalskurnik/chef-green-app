@@ -27,6 +27,8 @@ body{
   justify-content:center;
   background:#f5f0dc;
 }
+/* GC-49: the certificate title must not sit under the status bar / Dynamic Island */
+.cert-section{padding-top:env(safe-area-inset-top,0px)}
 
 /* Wrapper sized by the image */
 .cert-wrap{
@@ -346,6 +348,7 @@ body{
   window.CERT_CONFIG = { bg: '../assets/images/certificate-bg-dinner-blank.png' };
 </script>
 <script src="../assets/certificate-share.js"></script>
+<script src="../assets/rating-prompt.js"></script>
 
 </body>
 </html>

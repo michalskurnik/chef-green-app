@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "capacitor:sync:after": "node scripts/fix-spm-paths.js"
+    "capacitor:sync:after": "node scripts/fix-spm-paths.js && node scripts/prune-native-assets.js",
+    "capacitor:copy:after": "node scripts/prune-native-assets.js"
   },
   "repository": {
     "type": "git",
@@ -21,6 +22,7 @@
   "homepage": "https://github.com/michalskurnik/chef-green-app#readme",
   "dependencies": {
     "@capacitor/android": "^8.2.0",
+    "@capacitor-community/in-app-review": "^8.0.0",
     "@capacitor/cli": "^8.2.0",
     "@capacitor/core": "^8.2.0",
     "@capacitor/ios": "^8.4.0",
