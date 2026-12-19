@@ -60,6 +60,17 @@ const gameRoot = ROOT;
   });
 });
 
+// GC-48: the "step N of 3" pill (#level-badge) is absolutely positioned inside #hdr; with the
+// default top:12px it sits under the status bar / Dynamic Island, so it needs the inset too.
+['italy', 'protein', 'stem', 'dinner'].forEach(function (p) {
+  fs.readdirSync(path.join(gameRoot, p)).filter(function (n) { return /^game\d+\.html$/.test(n); }).forEach(function (n) {
+    const rel = p + '/' + n;
+    const text = fs.readFileSync(path.join(gameRoot, rel), 'utf8');
+    if (text.indexOf('id="level-badge"') === -1) return;
+    if (!/#level-badge\{[^}]*top:calc\(env\(safe-area-inset-top/.test(text)) violations.push(rel + ' #level-badge lacks top with safe-area-inset-top (GC-48)');
+  });
+});
+
 // GC-49: the certificate section keeps the title below the status bar.
 ['italy', 'protein', 'stem', 'dinner'].forEach(function (p) {
   const rel = p + '/completion.html';
