@@ -57,7 +57,22 @@ public class MainActivity extends BridgeActivity {
         if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
             setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         }
+        registerPlugin(ChefSharePlugin.class); // GC-73: native share sheet (must be before super.onCreate)
         super.onCreate(savedInstanceState);
+        // GC-90: Back walks the WebView history first; only at the first page does it leave the app.
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView web = bridge != null ? bridge.getWebView() : null;
+                if (web != null && web.canGoBack()) {
+                    web.goBack();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
     }
 
     @Override

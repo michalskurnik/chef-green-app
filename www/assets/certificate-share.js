@@ -249,7 +249,15 @@ window.shareCertificate = async function (triggerBtn) {
     });
     var imageFile = new File([blob], 'תעודת-שף.png', { type: 'image/png' });
 
-    if (navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+    var nativeShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ChefShare;
+    if (nativeShare && nativeShare.shareImage) {
+      // Android app (GC-73): the WebView has no navigator.share; the local ChefShare plugin opens the system share sheet.
+      await nativeShare.shareImage({
+        dataUrl: canvas.toDataURL('image/png', 1.0),
+        title: 'תעודת שף מוסמך! 🎓',
+        text: window.certShareText(name)
+      });
+    } else if (navigator.canShare && navigator.canShare({ files: [imageFile] })) {
       await navigator.share({
         files: [imageFile],
         title: 'תעודת שף מוסמך! 🎓',
