@@ -66,9 +66,10 @@
   function stripExt(n) { return n.replace(/\.(pdf|jpe?g|png)$/i, ''); }
 
   // Where the native PDF view goes, in the web view's native points (what the plugin expects).
-  // GC-99: on iPad the page is laid out 430 CSS px wide and stretched to the web view, so CSS px
-  // must be multiplied by the stage scale the app sets (window.__stage.ptPerCss). Phones and
-  // browsers have no stage: the scale is 1. width 0 = the whole width.
+  // GC-99: on tablets (iPad and Android) the page is laid out 430 CSS px wide and stretched to the
+  // web view, so CSS px must be multiplied by the stage scale the app sets (window.__stage.ptPerCss:
+  // points per CSS px on iOS, dp per CSS px on Android). Phones and browsers have no stage: the
+  // scale is 1. width 0 = the whole width.
   function nativeLayout(hdr) {
     var st = window.__stage, k = st && st.ptPerCss > 0 ? st.ptPerCss : 1;
     var top = Math.ceil(hdr.getBoundingClientRect().bottom);

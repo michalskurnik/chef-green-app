@@ -173,7 +173,11 @@ public class MainActivity extends BridgeActivity {
         lp.leftMargin = in.left + (availW - colW) / 2;
         lp.topMargin = in.top + (availH - height) / 2;
         stageWeb.setLayoutParams(lp);
-        stageWeb.evaluateJavascript("window.__stage && window.__stage.apply()", null);
+        // GC-99: the PDF viewer plugin places its native view in dp (CSS value x density), but on the stage
+        // one CSS px is colW / 430 physical px. Tell the page how many dp one CSS px is (pdf-viewer.js).
+        float dpPerCss = colW / PORTRAIT_CSS_WIDTH / getResources().getDisplayMetrics().density;
+        stageWeb.evaluateJavascript("window.__stage && (window.__stage.ptPerCss = " + dpPerCss
+            + ", window.__stage.apply())", null);
     }
 
     /**
