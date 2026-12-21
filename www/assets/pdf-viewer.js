@@ -212,10 +212,26 @@
     return Promise.resolve();
   }
 
+  // Android app: the WebView has no navigator.share and ignores <a download>, so the
+  // local ChefShare plugin opens the system share sheet (save, WhatsApp, print...).
+  function androidShare() {
+    var C = window.Capacitor;
+    var p = C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'android' &&
+      C.Plugins && C.Plugins.ChefShare;
+    return p && p.shareFile ? p : null;
+  }
+
   function share() {
     if (!current) return;
     var c = current;
+    var cs = androidShare();
+    if (cs) toast('מכינים את הקובץ...');
     fetch(c.url).then(function (r) { return r.blob(); }).then(function (blob) {
+      if (cs) {
+        return blobToBase64(blob).then(function (b64) {
+          return cs.shareFile({ base64: b64, fileName: c.name, mimeType: mimeOf(c.url), title: stripExt(c.name) });
+        }).then(function () { msgEl.style.display = 'none'; });
+      }
       var file = new File([blob], c.name, { type: mimeOf(c.url) });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         return navigator.share({ files: [file], title: stripExt(c.name) });

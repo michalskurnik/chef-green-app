@@ -39,6 +39,51 @@ public class ChefSharePlugin extends Plugin {
         });
     }
 
+    /**
+     * Booklet viewer "save / print / share" button (assets/pdf-viewer.js): the Android WebView has no
+     * navigator.share and ignores <a download>, so the file goes to the system share sheet from here.
+     * JS: ChefShare.shareFile({ base64, fileName, mimeType, title }).
+     */
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        try {
+            String base64 = call.getString("base64", "");
+            String mime = call.getString("mimeType", "application/pdf");
+            String title = call.getString("title", "");
+            String name = call.getString("fileName", "");
+            // Keep only the last path part; nothing may escape the cache folder.
+            name = name.replaceAll(".*[/\\\\]", "").replaceAll("[\\x00-\\x1f]", "").trim();
+            if (name.isEmpty() || name.startsWith(".")) name = "chef-green.pdf";
+            if (base64.isEmpty()) {
+                call.reject("no data");
+                return;
+            }
+            byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+            File dir = new File(getContext().getCacheDir(), "shared");
+            if (!dir.exists() && !dir.mkdirs()) {
+                call.reject("cache dir");
+                return;
+            }
+            File file = new File(dir, name);
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(bytes);
+            }
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            if (!title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, title.isEmpty() ? null : title);
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getActivity().startActivity(chooser);
+            call.resolve(new JSObject());
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()));
+        }
+    }
+
     @PluginMethod
     public void shareImage(PluginCall call) {
         try {
