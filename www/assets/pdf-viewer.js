@@ -65,6 +65,17 @@
   }
   function stripExt(n) { return n.replace(/\.(pdf|jpe?g|png)$/i, ''); }
 
+  // Where the native PDF view goes, in the web view's native points (what the plugin expects).
+  // GC-99: on iPad the page is laid out 430 CSS px wide and stretched to the web view, so CSS px
+  // must be multiplied by the stage scale the app sets (window.__stage.ptPerCss). Phones and
+  // browsers have no stage: the scale is 1. width 0 = the whole width.
+  function nativeLayout(hdr) {
+    var st = window.__stage, k = st && st.ptPerCss > 0 ? st.ptPerCss : 1;
+    var top = Math.ceil(hdr.getBoundingClientRect().bottom);
+    return { x: 0, y: Math.round(top * k), width: 0, height: Math.floor((window.innerHeight - top) * k) };
+  }
+  window.__pvNativeLayout = nativeLayout;
+
   function nativeViewer() {
     var C = window.Capacitor;
     return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PdfViewer;
@@ -166,14 +177,13 @@
     var c = current;
     fetch(url).then(function (r) { return r.blob(); }).then(blobToBase64).then(function (b64) {
       if (current !== c) return;
-      var top = Math.ceil(hdr.getBoundingClientRect().bottom);
       var p = pv.open({
         source: b64,
         sourceType: 'base64',
         mode: 'underWebView',
         nativeUi: false,
         scrollMode: 'continuous',
-        layout: { x: 0, y: top, width: 0, height: window.innerHeight - top }
+        layout: nativeLayout(hdr)
       });
       opening = p;
       return p.then(function () {

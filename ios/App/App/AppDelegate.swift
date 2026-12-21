@@ -141,7 +141,11 @@ final class StageBridgeViewController: CAPBridgeViewController, WKScriptMessageH
     }
 
     /// Called by the container whenever the stage changes (rotation, split view).
-    func refreshStageViewport() { run("window.__stage && window.__stage.apply()") }
+    /// `scale` = native points per CSS px of the page (web view width / 430). Pages read it as
+    /// window.__stage.ptPerCss to place native views over the web view (GC-99: PDF viewer).
+    func refreshStageViewport(scale: CGFloat) {
+        run("window.__stage && (window.__stage.ptPerCss = \(Double(scale)), window.__stage.apply())")
+    }
 
     /// Asks the page to fill its frame colour and measure its content again.
     func requestMeasure() { run("window.__stage && window.__stage.report()") }
@@ -315,6 +319,6 @@ final class StageContainerViewController: UIViewController {
         child.view.frame = frame
         topBar.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: frame.minY)
         bottomBar.frame = CGRect(x: 0, y: frame.maxY, width: view.bounds.width, height: view.bounds.height - frame.maxY)
-        (child as? StageBridgeViewController)?.refreshStageViewport()
+        (child as? StageBridgeViewController)?.refreshStageViewport(scale: frame.width / portraitWidth)
     }
 }
