@@ -23,6 +23,23 @@ else {
   if (named.indexOf('https://greenchef.foodgames.co.il/g/cert') === -1) bad.push('text lacks the short link: ' + named);
   const anon = fn('');
   if (/undefined|null|ל!/.test(anon)) bad.push('text without a name is malformed: ' + anon);
+  // The shared title is the title printed on that adventure's certificate, read from its page.
+  const expected = { dinner: 'תעודת שף מתחיל', italy: 'תעודת מומחה לבישול איטלקי', protein: 'תעודת מומחה לחלבון מהצומח', stem: 'תעודת מדען/ית המטבח' };
+  for (const pkg of Object.keys(expected)) {
+    const html = fs.readFileSync(path.join(ROOT, pkg, 'completion.html'), 'utf8');
+    const t = html.match(/class="cert-title"[^>]*>([^<]*)</);
+    const alt = html.match(/class="cert-bg"\s+alt="([^"]*)"/);
+    doc.querySelector = (sel) => {
+      if (sel === '.cert-title') return t ? { textContent: t[1] } : null;
+      if (sel === '.cert-bg') return alt ? { textContent: '', getAttribute: () => alt[1] } : null;
+      return null;
+    };
+    const title = ctx.window.certShareTitle();
+    const text = fn('נועה', title);
+    if (title !== expected[pkg]) bad.push(pkg + ': title "' + title + '" (expected "' + expected[pkg] + '")');
+    if (text.indexOf(expected[pkg] + ' לנועה!') !== 0) bad.push(pkg + ': text does not start with the certificate title and name: ' + text);
+    if (text.indexOf('מוסמך') !== -1) bad.push(pkg + ': text still says "מוסמך": ' + text);
+  }
 }
 if (bad.length) { console.error('certificate-share-text: ' + bad.length + ' violation(s)'); bad.forEach((b) => console.error('  ' + b)); process.exit(1); }
 console.log('certificate-share-text: OK (' + ROOT + ')');

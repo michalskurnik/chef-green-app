@@ -68,7 +68,7 @@ const w = {};
 const m = sh.match(/window\.CERT_SHARE_BRAND = [\s\S]*?window\.certShareText = function[\s\S]*?\n\};/);
 if (!m) violations.push('certShareText not found');
 else {
-  vm.runInNewContext(m[0], { window: w });
+  vm.runInNewContext(m[0], { window: w, document: { querySelector: () => null } });
   [w.certShareText('נועה'), w.certShareText('')].forEach(t => {
     if (t.indexOf('השף הירוק') === -1) violations.push('share text lacks app name: ' + t);
     if (t.indexOf('https://greenchef.foodgames.co.il/g/cert') === -1) violations.push('share text lacks link: ' + t);

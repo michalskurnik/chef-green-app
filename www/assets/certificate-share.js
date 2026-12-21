@@ -226,8 +226,18 @@ window.renderCertificateCanvas = async function () {
 // the parent to the right store. Wording is gender-neutral.
 window.CERT_SHARE_BRAND = 'השף הירוק';
 window.CERT_SHARE_URL = 'https://greenchef.foodgames.co.il/g/cert';
-window.certShareText = function (name) {
-  var line = name ? 'תעודת שף מוסמך ל' + name + '! 👨‍🍳🎉' : 'תעודת שף מוסמך! 👨‍🍳🎉';
+// The shared text names the same certificate the child sees: the page's
+// .cert-title (italy, protein, stem) or, where the title is baked into the
+// background image (dinner), that image's alt text.
+window.certShareTitle = function () {
+  var el = document.querySelector('.cert-title') || document.querySelector('.cert-bg');
+  var t = el ? String(el.textContent || el.getAttribute('alt') || '').replace(/\s+/g, ' ').trim() : '';
+  if (!t) return 'תעודת שף';
+  return t.indexOf('תעודת') === 0 ? t : 'תעודת ' + t;
+};
+window.certShareText = function (name, title) {
+  var t = title || window.certShareTitle();
+  var line = (name ? t + ' ל' + name : t) + '! 👨‍🍳🎉';
   return line + '\nבאפליקציית ' + window.CERT_SHARE_BRAND + ' 🌿\n' + window.CERT_SHARE_URL;
 };
 
@@ -241,6 +251,7 @@ window.shareCertificate = async function (triggerBtn) {
 
   try {
     var name = localStorage.getItem('chefName') || '';
+    var shareTitle = window.certShareTitle();
     var canvas = await window.renderCertificateCanvas();
 
     // Step 8: share or download
@@ -254,14 +265,14 @@ window.shareCertificate = async function (triggerBtn) {
       // Android app (GC-73): the WebView has no navigator.share; the local ChefShare plugin opens the system share sheet.
       await nativeShare.shareImage({
         dataUrl: canvas.toDataURL('image/png', 1.0),
-        title: 'תעודת שף מוסמך! 🎓',
-        text: window.certShareText(name)
+        title: shareTitle + '! 🎓',
+        text: window.certShareText(name, shareTitle)
       });
     } else if (navigator.canShare && navigator.canShare({ files: [imageFile] })) {
       await navigator.share({
         files: [imageFile],
-        title: 'תעודת שף מוסמך! 🎓',
-        text: window.certShareText(name)
+        title: shareTitle + '! 🎓',
+        text: window.certShareText(name, shareTitle)
       });
     } else {
       // Fallback: download the image
