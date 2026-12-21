@@ -70,6 +70,20 @@
     return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PdfViewer;
   }
 
+  // GC-80: on Android the WebView's own base colour is opaque and hides the PDF drawn behind it.
+  // The local ChefShare plugin makes it transparent while a PDF is open (no-op on iOS / browsers).
+  function setWebViewTransparent(on) {
+    try {
+      var C = window.Capacitor, p = C && C.Plugins && C.Plugins.ChefShare;
+      if (p && p.setWebViewTransparent) {
+        var r = p.setWebViewTransparent({ on: on });
+        if (r && r.catch) r.catch(function () {});
+        return r;
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function build() {
     if (root) return;
     var st = document.createElement('style');
@@ -147,6 +161,7 @@
 
     document.documentElement.classList.add('pv-native');
     root.classList.add('open');
+    setWebViewTransparent(true);
     toast('טוען את החוברת...', 0);
     var c = current;
     fetch(url).then(function (r) { return r.blob(); }).then(blobToBase64).then(function (b64) {
@@ -172,6 +187,7 @@
   function cleanup() {
     root.classList.remove('open');
     root.classList.remove('img');
+    if (document.documentElement.classList.contains('pv-native')) setWebViewTransparent(false);
     document.documentElement.classList.remove('pv-native');
     frame.src = 'about:blank';
     imgEl.removeAttribute('src');
@@ -217,6 +233,13 @@
       toast('לא הצלחנו לפתוח את חלון השיתוף');
     });
   }
+
+  // Android Back key (MainActivity): close the viewer first. Returns true when it was open.
+  window.__pvBack = function () {
+    if (!current) return false;
+    close();
+    return true;
+  };
 
   window.openPdfViewer = open;
   window.openMediaViewer = open;

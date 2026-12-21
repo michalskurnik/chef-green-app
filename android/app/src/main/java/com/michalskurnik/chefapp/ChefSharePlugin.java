@@ -1,6 +1,7 @@
 package com.michalskurnik.chefapp;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.util.Base64;
 import androidx.core.content.FileProvider;
@@ -19,6 +20,24 @@ import java.io.FileOutputStream;
  */
 @CapacitorPlugin(name = "ChefShare")
 public class ChefSharePlugin extends Plugin {
+
+    /**
+     * GC-80: the PDF viewer (mode 'underWebView') draws the PDF BEHIND the WebView, so the WebView must be
+     * see-through. The plugin only sets the drawable background; the WebView's own base colour stays opaque
+     * and covers the PDF. JS: ChefShare.setWebViewTransparent({ on: true|false }); off restores white.
+     */
+    @PluginMethod
+    public void setWebViewTransparent(final PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            try {
+                getBridge().getWebView().setBackgroundColor(on ? Color.TRANSPARENT : Color.WHITE);
+                call.resolve(new JSObject());
+            } catch (Exception e) {
+                call.reject(String.valueOf(e.getMessage()));
+            }
+        });
+    }
 
     @PluginMethod
     public void shareImage(PluginCall call) {

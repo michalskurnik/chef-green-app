@@ -39,6 +39,7 @@ public class MainActivity extends BridgeActivity {
     // Device turned (or a lock that Android ignores): keep the portrait layout in a centred column this wide, as a fraction of the height.
     private static final float COLUMN_ASPECT = 0.75f;
 
+    private androidx.activity.OnBackPressedCallback backCallback;
     private boolean stageInstalled = false;
     private CoordinatorLayout stageParent;
     private WebView stageWeb;
@@ -60,19 +61,32 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ChefSharePlugin.class); // GC-73: native share sheet (must be before super.onCreate)
         super.onCreate(savedInstanceState);
         // GC-90: Back walks the WebView history first; only at the first page does it leave the app.
-        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+        backCallback = new androidx.activity.OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                WebView web = bridge != null ? bridge.getWebView() : null;
-                if (web != null && web.canGoBack()) {
-                    web.goBack();
-                } else {
-                    setEnabled(false);
-                    getOnBackPressedDispatcher().onBackPressed();
-                    setEnabled(true);
+                final WebView web = bridge != null ? bridge.getWebView() : null;
+                if (web == null) {
+                    leaveApp();
+                    return;
                 }
+                // GC-80: an open PDF/image viewer (assets/pdf-viewer.js) is closed first; Back then stays on the page.
+                web.evaluateJavascript("(window.__pvBack&&window.__pvBack())===true", value -> {
+                    if ("true".equals(value)) return;
+                    if (web.canGoBack()) {
+                        web.goBack();
+                    } else {
+                        leaveApp();
+                    }
+                });
             }
-        });
+        };
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
+    }
+
+    private void leaveApp() {
+        backCallback.setEnabled(false);
+        getOnBackPressedDispatcher().onBackPressed();
+        backCallback.setEnabled(true);
     }
 
     @Override
