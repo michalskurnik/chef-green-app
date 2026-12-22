@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>תנאי שימוש | השף הירוק</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,7 @@
     border-bottom: 2px solid rgba(255,255,255,0.3);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0.8rem 2rem;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 0.8rem);
   }
   .nav-logo { font-size: 1.2rem; font-weight: 900; color: var(--green-deep); text-decoration: none; }
   .nav-logo span { color: #4caf50; }
@@ -135,5 +136,21 @@
   <p><a href="privacy.html">מדיניות פרטיות</a> · <a href="terms.html">תנאי שימוש</a> · <a href="cookies.html">מדיניות עוגיות</a> · <a href="mailto:michalskurnik@gmail.com">צרו קשר</a></p>
   <p style="margin-top:0.8rem; font-size:0.8rem; opacity:0.4;">© 2025 FoodGames. כל הזכויות שמורות.</p>
 </footer>
+<script>
+// GC-50: inside the app the header clears the iPhone status bar (viewport-fit=cover + safe-area padding),
+// and the header links go back to the page that opened this one instead of the website home page.
+(function () {
+  var C = window.Capacitor;
+  if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
+  var b = document.querySelector('.btn-back');
+  if (b) b.textContent = '← חזרה';
+  document.querySelectorAll('nav a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (history.length > 1) history.back(); else location.href = '/app/packages.html';
+    });
+  });
+})();
+</script>
 </body>
 </html>
