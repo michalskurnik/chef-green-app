@@ -1,14 +1,20 @@
 // ── Station keys ──────────────────────────────────────────────
+// The dinner map (dinner/index.html) has 4 stations; game10/game11 are not on it.
 var STATION_KEYS=['station1_completed','station2_completed','station3_completed',
-                  'station4_completed','station5_completed'];
+                  'station4_completed'];
 var LEGACY_KEYS=['recipe1_completed','recipe2_completed','recipe3_completed',
-                 'recipe4_completed','recipe5_completed'];
+                 'recipe4_completed'];
 
 // ── Skip all ──────────────────────────────────────────────────
 function skipAllAndContinue(){
   STATION_KEYS.forEach(function(k){localStorage.setItem(k,'1');});
   LEGACY_KEYS.forEach(function(k){localStorage.setItem(k,'1');});
-  localStorage.setItem('dinner_stars_detail',JSON.stringify([5,5,5,5,4]));
+  // Never overwrite real stars: only fill them in when nothing was saved.
+  var saved=null;
+  try{saved=JSON.parse(localStorage.getItem('dinner_stars_detail')||'null');}catch(e){}
+  if(!saved||!saved.length){
+    localStorage.setItem('dinner_stars_detail',JSON.stringify([5,5,5,5,4]));
+  }
   document.getElementById('skip-overlay').style.display='none';
 }
 
@@ -17,7 +23,7 @@ function skipAllAndContinue(){
   var done=STATION_KEYS.filter(function(k,i){
     return localStorage.getItem(k)==='1'||localStorage.getItem(LEGACY_KEYS[i])==='1';
   }).length;
-  if(done<5){
+  if(done<STATION_KEYS.length){
     document.getElementById('skip-overlay').style.display='flex';
   }
 })();

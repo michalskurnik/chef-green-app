@@ -65,9 +65,35 @@
   }
   function stripExt(n) { return n.replace(/\.(pdf|jpe?g|png)$/i, ''); }
 
+  // Where the native PDF view goes, in the web view's native points (what the plugin expects).
+  // GC-99: on tablets (iPad and Android) the page is laid out 430 CSS px wide and stretched to the
+  // web view, so CSS px must be multiplied by the stage scale the app sets (window.__stage.ptPerCss:
+  // points per CSS px on iOS, dp per CSS px on Android). Phones and browsers have no stage: the
+  // scale is 1. width 0 = the whole width.
+  function nativeLayout(hdr) {
+    var st = window.__stage, k = st && st.ptPerCss > 0 ? st.ptPerCss : 1;
+    var top = Math.ceil(hdr.getBoundingClientRect().bottom);
+    return { x: 0, y: Math.round(top * k), width: 0, height: Math.floor((window.innerHeight - top) * k) };
+  }
+  window.__pvNativeLayout = nativeLayout;
+
   function nativeViewer() {
     var C = window.Capacitor;
     return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.PdfViewer;
+  }
+
+  // GC-80: on Android the WebView's own base colour is opaque and hides the PDF drawn behind it.
+  // The local ChefShare plugin makes it transparent while a PDF is open (no-op on iOS / browsers).
+  function setWebViewTransparent(on) {
+    try {
+      var C = window.Capacitor, p = C && C.Plugins && C.Plugins.ChefShare;
+      if (p && p.setWebViewTransparent) {
+        var r = p.setWebViewTransparent({ on: on });
+        if (r && r.catch) r.catch(function () {});
+        return r;
+      }
+    } catch (e) {}
+    return null;
   }
 
   function build() {
@@ -147,18 +173,18 @@
 
     document.documentElement.classList.add('pv-native');
     root.classList.add('open');
+    setWebViewTransparent(true);
     toast('טוען את החוברת...', 0);
     var c = current;
     fetch(url).then(function (r) { return r.blob(); }).then(blobToBase64).then(function (b64) {
       if (current !== c) return;
-      var top = Math.ceil(hdr.getBoundingClientRect().bottom);
       var p = pv.open({
         source: b64,
         sourceType: 'base64',
         mode: 'underWebView',
         nativeUi: false,
         scrollMode: 'continuous',
-        layout: { x: 0, y: top, width: 0, height: window.innerHeight - top }
+        layout: nativeLayout(hdr)
       });
       opening = p;
       return p.then(function () {
@@ -172,6 +198,7 @@
   function cleanup() {
     root.classList.remove('open');
     root.classList.remove('img');
+    if (document.documentElement.classList.contains('pv-native')) setWebViewTransparent(false);
     document.documentElement.classList.remove('pv-native');
     frame.src = 'about:blank';
     imgEl.removeAttribute('src');
@@ -196,10 +223,26 @@
     return Promise.resolve();
   }
 
+  // Android app: the WebView has no navigator.share and ignores <a download>, so the
+  // local ChefShare plugin opens the system share sheet (save, WhatsApp, print...).
+  function androidShare() {
+    var C = window.Capacitor;
+    var p = C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'android' &&
+      C.Plugins && C.Plugins.ChefShare;
+    return p && p.shareFile ? p : null;
+  }
+
   function share() {
     if (!current) return;
     var c = current;
+    var cs = androidShare();
+    if (cs) toast('מכינים את הקובץ...');
     fetch(c.url).then(function (r) { return r.blob(); }).then(function (blob) {
+      if (cs) {
+        return blobToBase64(blob).then(function (b64) {
+          return cs.shareFile({ base64: b64, fileName: c.name, mimeType: mimeOf(c.url), title: stripExt(c.name) });
+        }).then(function () { msgEl.style.display = 'none'; });
+      }
       var file = new File([blob], c.name, { type: mimeOf(c.url) });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         return navigator.share({ files: [file], title: stripExt(c.name) });
@@ -217,6 +260,13 @@
       toast('לא הצלחנו לפתוח את חלון השיתוף');
     });
   }
+
+  // Android Back key (MainActivity): close the viewer first. Returns true when it was open.
+  window.__pvBack = function () {
+    if (!current) return false;
+    close();
+    return true;
+  };
 
   window.openPdfViewer = open;
   window.openMediaViewer = open;

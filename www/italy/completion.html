@@ -29,6 +29,8 @@ body{
   justify-content:center;
   background:#f5f0dc;
 }
+/* GC-49: the certificate title must not sit under the status bar / Dynamic Island */
+.cert-section{padding-top:env(safe-area-inset-top,0px)}
 
 .cert-wrap{
   position:relative;
@@ -414,6 +416,7 @@ body{
   };
 </script>
 <script src="../assets/certificate-share.js"></script>
+<script src="../assets/rating-prompt.js"></script>
 
 <script src="../assets/pdf-viewer.js"></script>
 </body>
