@@ -95,7 +95,9 @@
       return Promise.resolve(null);
     }
 
-    var rcCall = rcPurchases.configure({ apiKey: window.RC_API_KEY })
+    // configure() is declared RETURN_NONE in the native plugin, so it may return
+    // undefined instead of a Promise: wrap it (packages.html uses await for the same reason).
+    var rcCall = Promise.resolve(rcPurchases.configure({ apiKey: window.RC_API_KEY }))
       .then(function () { return rcPurchases.getCustomerInfo(); })
       .then(function (res) {
         return !!(res && res.customerInfo && res.customerInfo.entitlements &&

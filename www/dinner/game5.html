@@ -83,6 +83,9 @@ button,.btn,[role=button]{touch-action:manipulation}
   img{max-width:100%;object-fit:contain}
 }
 </style>
+<style>/* GC-48: keep the game header (title badge) below the status bar / Dynamic Island */
+#hdr{padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 6px)) !important}
+</style>
 </head>
 <body>
 <div id="app">

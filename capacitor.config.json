@@ -1,6 +1,6 @@
 {
   "appId": "com.michalskurnik.hashefhayarok",
-  "appName": "עלילות השף הירוק",
+  "appName": "השף הירוק",
   "webDir": "www",
   "server": {
     "initialPath": "/app/start.html"
