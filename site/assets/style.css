@@ -338,3 +338,43 @@ html[data-os='android'] .store[data-store='ios'] { background: var(--paper); col
 
 /* The free adventure stands out from the paid ones */
 .pkg.pkg-free { border-color: var(--chef-deep); box-shadow: 5px 5px 0 var(--chef); }
+
+/* ===== Recipe pages (/recipes) ===== */
+.crumbs { font-size: 16px; font-weight: 600; color: var(--ink-soft); margin-bottom: 12px; }
+.menu-card .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.rc-hero-img { max-width: 440px; width: 100%; margin: 0 auto; padding-bottom: 12px; }
+.rc-hero-img img { aspect-ratio: auto; }
+.rc-hub-top .wrap { grid-template-columns: minmax(0, 820px); justify-content: center; }
+.rc-main .wrap { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 52px; align-items: start; }
+.rc-box { position: sticky; top: 90px; background: var(--paper-warm); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); padding: 24px 24px 26px; }
+.rc-box h2 { font-size: 32px; }
+.rc-box h3 { font-size: 20px; color: #b9301b; margin-top: 14px; }
+.rc-ing { list-style: none; }
+.rc-ing li { padding: 7px 0; border-bottom: 2px dashed var(--rule); line-height: 1.45; }
+.rc-steps { list-style: none; counter-reset: rc; display: grid; gap: 26px; margin-top: 26px; }
+.rc-steps li { counter-increment: rc; position: relative; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; align-items: center; scroll-margin-top: 90px; }
+.rc-steps li::before { content: counter(rc); position: absolute; top: -10px; inset-inline-start: -10px; z-index: 1; width: 42px; height: 42px; border-radius: 50%; background: var(--yolk); border: 3px solid var(--ink); display: grid; place-items: center; font-family: var(--display); font-weight: 600; font-size: 20px; }
+.rc-steps img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center bottom; border: 3px solid var(--ink); border-radius: 14px; }
+.rc-steps p { font-size: 20px; line-height: 1.55; margin-top: 8px; }
+.rc-who { display: inline-block; font-family: var(--display); font-weight: 500; font-size: 15px; padding: 1px 12px; border-radius: 999px; border: 2px solid var(--ink); }
+.rc-who.kid { background: #cfeac3; }
+.rc-who.adult { background: #ffd3ca; }
+.rc-who.both { background: var(--cloth-soft); }
+.rc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 52px; }
+.rc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-top: 28px; }
+.rc-card { display: flex; flex-direction: column; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; padding: 10px 10px 16px; text-decoration: none; box-shadow: 5px 5px 0 var(--ink); }
+.rc-card:hover { transform: translate(-2px, -2px); }
+.rc-card img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center bottom; border: 2px solid var(--ink); border-radius: 8px; }
+.rc-card strong { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 12px 6px 0; line-height: 1.25; }
+.rc-card span { margin: 0 6px; color: var(--ink-soft); font-size: 17px; }
+@media (max-width: 880px) {
+  .rc-main .wrap, .rc-two { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .rc-box { position: static; }
+}
+@media (max-width: 560px) {
+  .rc-steps li { grid-template-columns: 118px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .rc-steps p { font-size: 18px; margin-top: 6px; }
+  .rc-cards { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rc-card strong { font-size: 18px; }
+  .rc-card span { font-size: 15px; }
+}

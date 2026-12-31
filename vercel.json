@@ -1,6 +1,13 @@
 {
   "routes": [
     {
+      "src": "/(app|dinner|free|italy|protein|stem|assets)/.*|/(index|packages|cookies)\\.html",
+      "headers": {
+        "X-Robots-Tag": "noindex"
+      },
+      "continue": true
+    },
+    {
       "src": "/family",
       "has": [
         {
@@ -180,6 +187,26 @@
         }
       ],
       "dest": "/site/index.html"
+    },
+    {
+      "src": "/recipes/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "greenchef.foodgames.co.il"
+        }
+      ],
+      "dest": "/site/recipes/index.html"
+    },
+    {
+      "src": "/recipes/(tortilla-robot|egg-bunny|shaped-quesadilla|pizza-rolls)",
+      "has": [
+        {
+          "type": "host",
+          "value": "greenchef.foodgames.co.il"
+        }
+      ],
+      "dest": "/site/recipes/$1.html"
     },
     {
       "src": "/(workshops|accessibility|birthdays)",
