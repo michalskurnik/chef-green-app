@@ -189,6 +189,16 @@
       "dest": "/site/index.html"
     },
     {
+      "src": "/play/(tortilla-robot)",
+      "has": [
+        {
+          "type": "host",
+          "value": "greenchef.foodgames.co.il"
+        }
+      ],
+      "dest": "/site/play/$1.html"
+    },
+    {
       "src": "/recipes/?",
       "has": [
         {
